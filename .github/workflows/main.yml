@@ -16,7 +16,7 @@ jobs:
       contents: read
 
     steps:
-      - name: Checkout source
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Set up Java 21
@@ -28,12 +28,28 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build mod
-        run: gradle build
+      - name: Find Gradle project
+        id: project
+        shell: bash
+        run: |
+          PROJECT_FILE=$(find . -type f \( -name build.gradle -o -name build.gradle.kts \) -not -path '*/build/*' | head -n 1)
 
-      - name: Upload JAR
+          if [ -z "$PROJECT_FILE" ]; then
+            echo "ERROR: No build.gradle found in the repository."
+            echo "Make sure you uploaded the mod source files."
+            exit 1
+          fi
+
+          PROJECT_DIR=$(dirname "$PROJECT_FILE")
+          echo "Found Gradle project at: $PROJECT_DIR"
+          echo "project_dir=$PROJECT_DIR" >> "$GITHUB_OUTPUT"
+
+      - name: Build mod
+        run: gradle -p "${{ steps.project.outputs.project_dir }}" build
+
+      - name: Upload compiled mod
         uses: actions/upload-artifact@v4
         with:
           name: jadenman-fabric-1.21.11
-          path: build/libs/*.jar
+          path: "**/build/libs/*.jar"
           if-no-files-found: error
