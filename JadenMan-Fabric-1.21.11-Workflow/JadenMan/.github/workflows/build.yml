@@ -3,12 +3,17 @@ name: Build Jaden Man
 
 on:
   push:
+    branches: [ "main" ]
   pull_request:
+    branches: [ "main" ]
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
 
     steps:
       - name: Checkout source
@@ -26,7 +31,7 @@ jobs:
       - name: Build mod
         run: gradle build
 
-      - name: Upload built mod
+      - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
           name: jadenman-fabric-1.21.11
